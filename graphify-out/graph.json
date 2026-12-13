@@ -1,0 +1,514 @@
+{
+  "nodes": [
+    {
+      "id": "app.js",
+      "label": "app.js",
+      "type": "code",
+      "size": 34625,
+      "exports": [],
+      "functions": [
+        "showHudToast",
+        "switchTab",
+        "triggerDownload",
+        "addModifier",
+        "drawCanvasLoading",
+        "nearestAspect",
+        "drawCover",
+        "loadImage",
+        "postJson",
+        "waitForJob",
+        "generateRealAiPhoto",
+        "renderProceduralPhoto",
+        "transferAiToPhoto",
+        "transferAiToCanvix",
+        "downloadAiImage",
+        "openExportModal",
+        "closeExportModal",
+        "updateMotionOverlay",
+        "scanScriptForBroll",
+        "selectBrollScene",
+        "playEarshotSfx",
+        "playThump"
+      ]
+    },
+    {
+      "id": "cli_runner.py",
+      "label": "cli_runner.py",
+      "type": "code",
+      "size": 4618,
+      "exports": [],
+      "functions": [
+        "load_config",
+        "main"
+      ]
+    },
+    {
+      "id": "config.example.json",
+      "label": "config.example.json",
+      "type": "code",
+      "size": 969,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "config.json",
+      "label": "config.json",
+      "type": "code",
+      "size": 1141,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "engine/craft_bridge.py",
+      "label": "craft_bridge.py",
+      "type": "code",
+      "size": 3212,
+      "exports": [],
+      "functions": [
+        "CraftBridge"
+      ]
+    },
+    {
+      "id": "engine/downloader_engine.py",
+      "label": "downloader_engine.py",
+      "type": "code",
+      "size": 1971,
+      "exports": [],
+      "functions": [
+        "DownloaderEngine"
+      ]
+    },
+    {
+      "id": "engine/image_gen.py",
+      "label": "image_gen.py",
+      "type": "code",
+      "size": 11895,
+      "exports": [],
+      "functions": [
+        "build_prompt",
+        "_secret",
+        "ProviderError",
+        "_request",
+        "GeminiProvider",
+        "CloudflareProvider",
+        "PollinationsProvider",
+        "_sniff_ext",
+        "ImageService"
+      ]
+    },
+    {
+      "id": "engine/media_lab_bridge.py",
+      "label": "media_lab_bridge.py",
+      "type": "code",
+      "size": 4948,
+      "exports": [],
+      "functions": [
+        "MediaBridge"
+      ]
+    },
+    {
+      "id": "engine/motion_engine.py",
+      "label": "motion_engine.py",
+      "type": "code",
+      "size": 11957,
+      "exports": [],
+      "functions": [
+        "MotionEngine"
+      ]
+    },
+    {
+      "id": "engine/neural_engine.py",
+      "label": "neural_engine.py",
+      "type": "code",
+      "size": 3598,
+      "exports": [],
+      "functions": [
+        "NeuralEngine"
+      ]
+    },
+    {
+      "id": "engine/__init__.py",
+      "label": "__init__.py",
+      "type": "code",
+      "size": 354,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "engine_photo.js",
+      "label": "engine_photo.js",
+      "type": "code",
+      "size": 30692,
+      "exports": [],
+      "functions": [
+        "factor",
+        "sr",
+        "sg",
+        "sb",
+        "px",
+        "resizeRatio"
+      ]
+    },
+    {
+      "id": "index.html",
+      "label": "index.html",
+      "type": "view",
+      "size": 58999,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "photo_lab.js",
+      "label": "photo_lab.js",
+      "type": "code",
+      "size": 56634,
+      "exports": [],
+      "functions": [
+        "init",
+        "cacheDom",
+        "bindEvents",
+        "switchSubMode",
+        "addFilesToPool",
+        "addPhotoFromUrl",
+        "loadDemoPhotos",
+        "selectFilmstripItem",
+        "removeFilmstripItem",
+        "renderFilmstrip",
+        "handleGlobalPaste",
+        "setupDragAndDrop",
+        "renderEditor",
+        "bindSlider",
+        "resetAdjustments",
+        "syncSliders",
+        "renderPresets",
+        "renderFrames",
+        "rotateCurrentImage",
+        "flipCurrentImage",
+        "setEditorZoom",
+        "fitEditorCanvas",
+        "startCompare",
+        "stopCompare",
+        "toggleCanvasFullscreen",
+        "applyKokonPrompt",
+        "text",
+        "pushHistory",
+        "undo",
+        "redo",
+        "updateHistoryButtons",
+        "setupCollageEvents",
+        "clickX",
+        "clickY",
+        "dropX",
+        "dropY",
+        "initCollageSlot",
+        "fillFirstEmptyCollageSlot",
+        "syncSlotControls",
+        "renderCollage",
+        "setupCombineEvents",
+        "setCombineMode",
+        "isTarget",
+        "renderCombine",
+        "setupPrintEvents",
+        "renderPrint",
+        "executeBrowserPrint",
+        "setupSplitterEvents",
+        "renderSplitterPreview",
+        "executeSplitter",
+        "getActiveCanvas",
+        "openExportModal",
+        "quality",
+        "copyActiveCanvasToClipboard",
+        "triggerDownload",
+        "showToast"
+      ]
+    },
+    {
+      "id": "PROJECT.md",
+      "label": "PROJECT.md",
+      "type": "code",
+      "size": 2604,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "ROADMAP.md",
+      "label": "ROADMAP.md",
+      "type": "code",
+      "size": 1229,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "server.py",
+      "label": "server.py",
+      "type": "code",
+      "size": 12544,
+      "exports": [],
+      "functions": [
+        "SafeLogWriter",
+        "load_config",
+        "save_config",
+        "SuiteHandler",
+        "run_server"
+      ]
+    },
+    {
+      "id": "STATE.md",
+      "label": "STATE.md",
+      "type": "code",
+      "size": 2001,
+      "exports": [],
+      "functions": []
+    },
+    {
+      "id": "style.css",
+      "label": "style.css",
+      "type": "style",
+      "size": 40432,
+      "exports": [],
+      "functions": []
+    }
+  ],
+  "edges": [
+    {
+      "source": "cli_runner.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "cli_runner.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "cli_runner.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "cli_runner.py",
+      "target": "argparse",
+      "type": "imports"
+    },
+    {
+      "source": "cli_runner.py",
+      "target": "engine",
+      "type": "imports"
+    },
+    {
+      "source": "engine/craft_bridge.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "engine/craft_bridge.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "engine/craft_bridge.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "engine/downloader_engine.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "engine/downloader_engine.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "engine/downloader_engine.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "base64",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "collections",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "hashlib",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "queue",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "random",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "threading",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "urllib.error",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "engine/image_gen.py",
+      "target": "uuid",
+      "type": "imports"
+    },
+    {
+      "source": "engine/media_lab_bridge.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "engine/media_lab_bridge.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "engine/media_lab_bridge.py",
+      "target": "glob",
+      "type": "imports"
+    },
+    {
+      "source": "engine/motion_engine.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "engine/motion_engine.py",
+      "target": "subprocess",
+      "type": "imports"
+    },
+    {
+      "source": "engine/motion_engine.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "engine/motion_engine.py",
+      "target": "re",
+      "type": "imports"
+    },
+    {
+      "source": "engine/motion_engine.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "engine/motion_engine.py",
+      "target": "urllib.request",
+      "type": "imports"
+    },
+    {
+      "source": "engine/motion_engine.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "engine/neural_engine.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "engine/neural_engine.py",
+      "target": "time",
+      "type": "imports"
+    },
+    {
+      "source": "engine/__init__.py",
+      "target": ".media_lab_bridge",
+      "type": "imports"
+    },
+    {
+      "source": "engine/__init__.py",
+      "target": ".craft_bridge",
+      "type": "imports"
+    },
+    {
+      "source": "engine/__init__.py",
+      "target": ".motion_engine",
+      "type": "imports"
+    },
+    {
+      "source": "engine/__init__.py",
+      "target": ".neural_engine",
+      "type": "imports"
+    },
+    {
+      "source": "engine/__init__.py",
+      "target": ".downloader_engine",
+      "type": "imports"
+    },
+    {
+      "source": "engine/__init__.py",
+      "target": ".image_gen",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "os",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "sys",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "json",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "urllib.parse",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "http.server",
+      "type": "imports"
+    },
+    {
+      "source": "server.py",
+      "target": "engine",
+      "type": "imports"
+    }
+  ]
+}
