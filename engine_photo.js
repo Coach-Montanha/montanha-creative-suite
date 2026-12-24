@@ -144,6 +144,34 @@ const PhotoEngine = {
 
     ctx.putImageData(imgData, 0, 0);
 
+    // Nitidez real (Unsharp Convolution 3x3)
+    if (options.sharpness && options.sharpness > 0) {
+      const amt = Math.min(1.0, options.sharpness) * 0.75;
+      const srcData = ctx.getImageData(0, 0, width, height);
+      const sPx = srcData.data;
+      const outData = ctx.createImageData(width, height);
+      const dPx = outData.data;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+            dPx[i] = sPx[i]; dPx[i + 1] = sPx[i + 1]; dPx[i + 2] = sPx[i + 2]; dPx[i + 3] = sPx[i + 3];
+            continue;
+          }
+          const up = ((y - 1) * width + x) * 4;
+          const dn = ((y + 1) * width + x) * 4;
+          const lf = (y * width + (x - 1)) * 4;
+          const rt = (y * width + (x + 1)) * 4;
+          for (let cIdx = 0; cIdx < 3; cIdx++) {
+            const val = sPx[i + cIdx] * (1 + 4 * amt) - amt * (sPx[up + cIdx] + sPx[dn + cIdx] + sPx[lf + cIdx] + sPx[rt + cIdx]);
+            dPx[i + cIdx] = val < 0 ? 0 : (val > 255 ? 255 : val);
+          }
+          dPx[i + 3] = sPx[i + 3];
+        }
+      }
+      ctx.putImageData(outData, 0, 0);
+    }
+
     if (options.bloom && options.bloom > 0) {
       const bloomCanvas = document.createElement('canvas');
       bloomCanvas.width = dst.width;

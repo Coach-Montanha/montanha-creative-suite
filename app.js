@@ -1,136 +1,47 @@
 // ==========================================================================
-// MONTANHA CREATIVE PRO — FULL FUNCTIONAL INTERACTION ENGINE
-// All buttons, generators, exports, audio previews and canvas tools wired.
+// MONTANHA CREATIVE — FRONTEND ORCHESTRATOR (100% REAL BACKEND INTEGRATION)
 // ==========================================================================
 
-// Global Toast HUD Notification
-function showHudToast(message, icon = "⚡") {
-  let toast = document.getElementById('hud-toast');
+function showHudToast(message) {
+  let toast = document.getElementById("hud-toast");
   if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'hud-toast';
-    toast.className = 'hud-toast';
+    toast = document.createElement("div");
+    toast.id = "hud-toast";
+    toast.className = "hud-toast";
     document.body.appendChild(toast);
   }
-  toast.innerHTML = `<span style="color:#f59e0b; font-size:16px;">${icon}</span> <span>${message}</span>`;
-  toast.classList.add('show');
+  toast.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;flex-shrink:0;"></span> <span>${message}</span>`;
+  toast.classList.add("show");
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-  }, 2800);
+  window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
+window.showHudToast = showHudToast;
 
-// Master Tab Navigation
+// Navegação principal (sem Canvix)
 function switchTab(viewId) {
-  document.querySelectorAll('.nav-tab').forEach(tab => {
-    if (tab.getAttribute('data-view') === viewId) {
-      tab.classList.add('active');
-    } else {
-      tab.classList.remove('active');
-    }
+  document.querySelectorAll(".nav-tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.getAttribute("data-view") === viewId);
   });
-
-  document.querySelectorAll('.view-panel').forEach(panel => {
-    if (panel.id === `view-${viewId}`) {
-      panel.classList.add('active');
-    } else {
-      panel.classList.remove('active');
-    }
+  document.querySelectorAll(".view-panel").forEach((panel) => {
+    panel.classList.toggle("active", panel.id === `view-${viewId}`);
   });
-
-  const titles = {
-    hub: "Visão Geral (Hub)",
-    video: "Vídeo Studio",
-    photo: "Photo Lab",
-    canvix: "Canvix Design",
-    ai: "AI & Text-to-Photo",
-    media: "Central de Mídias & Drive"
-  };
-  if (titles[viewId]) {
-    showHudToast(`Módulo: ${titles[viewId]} carregado`, "📁");
+  if (viewId === "media" || viewId === "hub") {
+    loadMediaLibrary();
   }
 }
+window.switchTab = switchTab;
 
-// Attach Tab Click Handlers
-document.querySelectorAll('.nav-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    const view = tab.getAttribute('data-view');
-    switchTab(view);
-  });
+document.querySelectorAll(".nav-tab").forEach((tab) => {
+  tab.addEventListener("click", () => switchTab(tab.getAttribute("data-view")));
 });
 
-// Helper: Download a Data URL as file
-function triggerDownload(dataUrl, filename) {
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = filename;
+function triggerDownload(url, filename) {
+  const a = document.createElement("a");
+  a.href = url;
+  if (filename) a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-}
-
-// ==========================================================================
-// 1. AI TEXT-TO-PHOTO NEURAL ENGINE (FLUX.1 PHOTOREALISM)
-// ==========================================================================
-function addModifier(modifierText) {
-  const textarea = document.getElementById('ai-prompt-input');
-  if (textarea) {
-    if (!textarea.value.includes(modifierText)) {
-      textarea.value = textarea.value.trim() + ' ' + modifierText;
-    }
-    textarea.focus();
-    showHudToast(`Modificador ${modifierText} adicionado!`, "✨");
-  }
-}
-
-// Draw a loading / generating state on the canvas
-function drawCanvasLoading(canvasId, variantNum) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.fillStyle = '#090a0f';
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(10, 10, w - 20, h - 20);
-
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = 'bold 16px -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`⚡ IA NEURAL FLUX.1 • GERANDO FOTO REAL`, w / 2, h / 2 - 15);
-
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '12px -apple-system, sans-serif';
-  ctx.fillText(`Processando texturas, iluminação 8K e anatomia...`, w / 2, h / 2 + 15);
-  ctx.textAlign = 'left';
-}
-
-const AI_ASPECTS = [["1:1", 1], ["4:5", 0.8], ["3:4", 0.75], ["9:16", 0.5625], ["16:9", 16 / 9]];
-const aiRuns = new Map(); // canvasId -> AbortController (cancela geração anterior no mesmo canvas)
-
-function nearestAspect(w, h) {
-  const r = w / h;
-  return AI_ASPECTS.reduce((best, cur) =>
-    Math.abs(cur[1] - r) < Math.abs(best[1] - r) ? cur : best)[0];
-}
-
-function drawCover(ctx, img, w, h) {
-  const s = Math.max(w / img.width, h / img.height);
-  const dw = img.width * s, dh = img.height * s;
-  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-}
-
-function loadImage(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Falha ao carregar a imagem gerada"));
-    img.src = src;
-  });
 }
 
 async function postJson(url, body, signal) {
@@ -140,748 +51,690 @@ async function postJson(url, body, signal) {
     body: JSON.stringify(body),
     signal,
   });
-  if (!res.ok) throw new Error("Servidor local respondeu " + res.status);
-  return res.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.success === false || data.status === "error") {
+    throw new Error(data.error || `Servidor respondeu HTTP ${res.status}`);
+  }
+  return data;
 }
 
-async function waitForJob(jobId, signal, timeoutMs = 180000) {
+// Busca Rápida Ctrl+K (sem Canvix)
+document.getElementById("btn-quick-search")?.addEventListener("click", () => {
+  const term = prompt("Ir para módulo (visao, video, photo, ia, midias):");
+  if (!term) return;
+  const t = term.toLowerCase();
+  if (t.includes("vid")) switchTab("video");
+  else if (t.includes("pho") || t.includes("fot") || t.includes("col")) switchTab("photo");
+  else if (t.includes("ai") || t.includes("ia") || t.includes("tex")) switchTab("ai");
+  else if (t.includes("mid") || t.includes("med") || t.includes("arq")) switchTab("media");
+  else switchTab("hub");
+});
+
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    document.getElementById("btn-quick-search")?.click();
+  }
+});
+
+// ==========================================================================
+// 1. VÍDEO STUDIO (Controles 100% reais + Preview fiel + FFmpeg MP4)
+// ==========================================================================
+const VIDEO_FORMAT_SPECS = {
+  "9:16": { ratio: "9 / 16", frameWidth: "330px", label: "9:16 (1080×1920)" },
+  "4:5": { ratio: "4 / 5", frameWidth: "390px", label: "4:5 (1080×1350)" },
+  "1:1": { ratio: "1 / 1", frameWidth: "430px", label: "1:1 (1080×1080)" },
+  "16:9": { ratio: "16 / 9", frameWidth: "600px", label: "16:9 (1920×1080)" },
+  "21:9": { ratio: "21 / 9", frameWidth: "640px", label: "21:9 (2560×1080)" },
+};
+
+let activeBroll = { id: "", name: "", url: "", isVideo: false };
+
+function showLayoutPreviewMode() {
+  const player = document.getElementById("rendered-video-player");
+  const live = document.getElementById("live-layout-preview");
+  const actions = document.getElementById("rendered-video-actions");
+  const stateBadge = document.getElementById("mockup-state-badge");
+  if (player) {
+    player.pause();
+    player.style.display = "none";
+  }
+  if (live) live.style.display = "flex";
+  if (actions) actions.style.display = "none";
+  if (stateBadge) stateBadge.textContent = "PRÉVIA DO LAYOUT";
+}
+
+function updateVideoMockupFormat(fmt) {
+  const spec = VIDEO_FORMAT_SPECS[fmt] || VIDEO_FORMAT_SPECS["9:16"];
+  const frame = document.getElementById("video-mockup-frame");
+  const screen = document.getElementById("video-preview-screen");
+  const badge = document.getElementById("mockup-res-badge");
+  if (frame) frame.style.width = spec.frameWidth;
+  if (screen) screen.style.aspectRatio = spec.ratio;
+  if (badge) badge.textContent = `FORMATO: ${spec.label}`;
+}
+window.updateVideoMockupFormat = updateVideoMockupFormat;
+
+function updateLiveSubtitlePreview() {
+  const scriptEl = document.getElementById("video-script-input");
+  const styleEl = document.getElementById("video-subtitle-select");
+  const box = document.getElementById("live-subtitle-box");
+  if (!box) return;
+
+  const raw = (scriptEl?.value || "").trim();
+  const words = raw ? raw.split(/\s+/).slice(0, 6) : ["SEU", "ROTEIRO", "APARECE", "AQUI"];
+  const style = styleEl?.value || "hormozi_gold";
+
+  if (style === "viral_box") {
+    box.style.background = "rgba(0, 0, 0, 0.88)";
+    box.style.padding = "8px 12px";
+    box.style.borderRadius = "6px";
+    box.style.border = "1px solid rgba(255,255,255,0.12)";
+    box.style.textShadow = "none";
+    const last = words.pop() || "";
+    box.innerHTML = `${words.join(" ").toUpperCase()} <span style="color:#fbbf24;font-weight:900;">${last.toUpperCase()}</span>`;
+  } else if (style === "minimal_white") {
+    box.style.background = "transparent";
+    box.style.padding = "4px 8px";
+    box.style.border = "none";
+    box.style.textShadow = "0 2px 8px rgba(0,0,0,0.9)";
+    box.innerHTML = `<span style="font-weight:600;color:#ffffff;text-transform:none;">${words.join(" ")}</span>`;
+  } else {
+    box.style.background = "transparent";
+    box.style.padding = "4px 8px";
+    box.style.border = "none";
+    box.style.textShadow = "0 3px 0 #000, 0 0 12px rgba(0,0,0,0.95)";
+    const last = words.pop() || "";
+    box.innerHTML = `<span style="font-weight:900;color:#fff;">${words.join(" ").toUpperCase()}</span> <span style="background:#f59e0b;color:#111;padding:1px 6px;border-radius:4px;font-weight:900;">${last.toUpperCase()}</span>`;
+  }
+}
+
+function updateMotionOverlay(type) {
+  const container = document.getElementById("motion-element-container");
+  const titleVal = (document.getElementById("video-title-input")?.value || "COACH MONTANHA").toUpperCase().slice(0, 32);
+  if (!container) return;
+
+  if (type === "timer") {
+    container.innerHTML = `<div style="background:rgba(15,17,24,0.88);border:1px solid rgba(245,158,11,0.5);padding:5px 12px;border-radius:8px;font-family:var(--font-mono);font-size:12px;font-weight:800;color:#fbbf24;">METCON TIMER • 00:60s</div>`;
+  } else if (type === "rpe") {
+    container.innerHTML = `<div style="background:rgba(15,17,24,0.88);border:1px solid rgba(239,68,68,0.5);padding:5px 12px;border-radius:8px;font-size:11px;font-weight:800;color:#f87171;">INTENSIDADE • RPE 9.0</div>`;
+  } else if (type === "reps") {
+    container.innerHTML = `<div style="background:rgba(15,17,24,0.88);border:1px solid rgba(16,185,129,0.5);padding:5px 12px;border-radius:8px;font-size:11px;font-weight:800;color:#34d399;">SÉRIE 3 / 4 • 8 REPETIÇÕES</div>`;
+  } else if (type === "kinetic") {
+    container.innerHTML = `<div style="background:rgba(15,17,24,0.88);border:1px solid rgba(245,158,11,0.45);padding:5px 12px;border-radius:8px;font-size:11px;font-weight:800;color:#fbbf24;">${titleVal}</div>`;
+  } else {
+    container.innerHTML = "";
+  }
+}
+window.updateMotionOverlay = updateMotionOverlay;
+
+// Earshot SFX preview local via WebAudio
+function playEarshotSfx(sfxType) {
+  if (!sfxType || sfxType === "none") return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (sfxType === "drop") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(115, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.4);
+      gain.gain.setValueAtTime(0.65, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.45);
+    } else if (sfxType === "whoosh") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(180, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(580, ctx.currentTime + 0.16);
+      osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.34);
+      gain.gain.setValueAtTime(0.02, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.38, ctx.currentTime + 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.36);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.36);
+    } else if (sfxType === "beep") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.35, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.22);
+    } else if (sfxType === "heartbeat") {
+      const thump = (t) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(62, t);
+        osc.frequency.exponentialRampToValueAtTime(36, t + 0.15);
+        gain.gain.setValueAtTime(0.5, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.18);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.2);
+      };
+      thump(ctx.currentTime);
+      thump(ctx.currentTime + 0.22);
+    }
+  } catch (_) {}
+}
+
+// Aplicar B-Roll personalizado no estado e no preview visual
+function applyActiveBroll(brollData) {
+  activeBroll = brollData || { id: "", name: "", url: "", isVideo: false };
+  const vidEl = document.getElementById("broll-preview-video");
+  const imgEl = document.getElementById("broll-preview-img");
+  const statusEl = document.getElementById("broll-active-status");
+  const clearBtn = document.getElementById("btn-clear-broll");
+  const sceneTag = document.getElementById("video-scene-tag");
+
+  showLayoutPreviewMode();
+
+  if (!activeBroll.id) {
+    if (vidEl) { vidEl.pause(); vidEl.removeAttribute("src"); vidEl.style.display = "none"; }
+    if (imgEl) { imgEl.removeAttribute("src"); imgEl.style.display = "none"; }
+    if (statusEl) statusEl.textContent = "Automático (IA / Acervo)";
+    if (clearBtn) clearBtn.style.display = "none";
+    if (sceneTag) {
+      sceneTag.style.display = "block";
+      sceneTag.textContent = "Fundo automático (IA / Acervo) — ou selecione um B-Roll ao lado";
+    }
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = activeBroll.name;
+  if (clearBtn) clearBtn.style.display = "inline-flex";
+  if (sceneTag) sceneTag.style.display = "none";
+
+  if (activeBroll.isVideo) {
+    if (imgEl) imgEl.style.display = "none";
+    if (vidEl) {
+      vidEl.src = activeBroll.url;
+      vidEl.style.display = "block";
+      vidEl.play().catch(() => {});
+    }
+  } else {
+    if (vidEl) { vidEl.pause(); vidEl.style.display = "none"; }
+    if (imgEl) {
+      imgEl.src = activeBroll.url;
+      imgEl.style.display = "block";
+    }
+  }
+}
+
+async function setVideoBrollFromDataUrl(dataUrl, filename = "fundo_broll.png") {
+  try {
+    showHudToast("Enviando mídia para o B-Roll do Vídeo Studio...");
+    const res = await postJson("/api/broll/upload", { data: dataUrl, filename });
+    applyActiveBroll({
+      id: res.broll_id,
+      name: res.name,
+      url: res.url,
+      isVideo: res.is_video,
+    });
+    switchTab("video");
+    showHudToast(`B-Roll "${res.name}" aplicado ao Vídeo Studio.`);
+  } catch (err) {
+    showHudToast(`Erro ao definir B-Roll: ${err.message}`);
+  }
+}
+window.setVideoBrollFromDataUrl = setVideoBrollFromDataUrl;
+
+// Listeners dos controles do Vídeo Studio
+document.getElementById("video-format-select")?.addEventListener("change", (e) => {
+  showLayoutPreviewMode();
+  updateVideoMockupFormat(e.target.value);
+});
+document.getElementById("video-subtitle-select")?.addEventListener("change", () => {
+  showLayoutPreviewMode();
+  updateLiveSubtitlePreview();
+});
+document.getElementById("video-script-input")?.addEventListener("input", updateLiveSubtitlePreview);
+document.getElementById("video-title-input")?.addEventListener("input", () => {
+  const m = document.getElementById("motionmaxxing-select")?.value;
+  if (m === "kinetic") updateMotionOverlay("kinetic");
+});
+document.getElementById("motionmaxxing-select")?.addEventListener("change", (e) => {
+  showLayoutPreviewMode();
+  updateMotionOverlay(e.target.value);
+});
+document.getElementById("earshot-sfx-select")?.addEventListener("change", (e) => {
+  playEarshotSfx(e.target.value);
+});
+
+document.getElementById("broll-file-input")?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (file.size > 60 * 1024 * 1024) {
+    showHudToast("Escolha um vídeo ou imagem de até 60 MB.");
+    e.target.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    await setVideoBrollFromDataUrl(ev.target.result, file.name);
+    e.target.value = "";
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("btn-clear-broll")?.addEventListener("click", () => {
+  applyActiveBroll(null);
+  showHudToast("B-Roll removido (usando fundo automático).");
+});
+
+document.getElementById("btn-cobalt-fetch")?.addEventListener("click", async () => {
+  const btn = document.getElementById("btn-cobalt-fetch");
+  const input = document.getElementById("cobalt-url-input");
+  const url = (input?.value || "").trim();
+  if (!url) {
+    showHudToast("Cole um link válido do Instagram, TikTok ou YouTube.");
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Baixando...";
+  try {
+    const res = await postJson("/api/broll/import-url", { url });
+    applyActiveBroll({
+      id: res.broll_id,
+      name: res.name,
+      url: res.url,
+      isVideo: res.is_video,
+    });
+    if (input) input.value = "";
+    showHudToast("Vídeo B-Roll importado e aplicado ao fundo!");
+  } catch (err) {
+    showHudToast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Importar Link";
+  }
+});
+
+// Prévia REAL de Áudio (Edge-TTS + BGM + Earshot SFX)
+document.getElementById("btn-audio-preview")?.addEventListener("click", async () => {
+  const btn = document.getElementById("btn-audio-preview");
+  const player = document.getElementById("audio-preview-player");
+  const text = (document.getElementById("video-script-input")?.value || "").trim();
+  if (!text) {
+    showHudToast("Digite o roteiro primeiro para gerar a locução.");
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Gerando locução neural real...";
+  try {
+    const res = await postJson("/api/preview-audio", {
+      text,
+      voice: document.getElementById("video-voice-select")?.value || "pt-BR-AntonioNeural",
+      bgm: document.getElementById("video-bgm-select")?.value || "none",
+      sfx: document.getElementById("earshot-sfx-select")?.value || "none",
+    });
+    if (player) {
+      player.src = res.url + "&t=" + Date.now();
+      player.style.display = "block";
+      player.play().catch(() => {});
+    }
+    showHudToast(`Prévia neural pronta (${res.duration}s).`);
+  } catch (err) {
+    showHudToast(`Erro na prévia de áudio: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Ouvir Prévia de Áudio Real (Voz + BGM + SFX)";
+  }
+});
+
+// Renderização REAL de Vídeo MP4 via FFmpeg
+document.getElementById("btn-render-video")?.addEventListener("click", async () => {
+  const btn = document.getElementById("btn-render-video");
+  const text = (document.getElementById("video-script-input")?.value || "").trim();
+  if (!text) {
+    showHudToast("Digite o roteiro antes de renderizar o vídeo.");
+    return;
+  }
+
+  const payload = {
+    title: document.getElementById("video-title-input")?.value || "Montanha Video",
+    text,
+    format: document.getElementById("video-format-select")?.value || "9:16",
+    voice: document.getElementById("video-voice-select")?.value || "pt-BR-AntonioNeural",
+    subtitle_style: document.getElementById("video-subtitle-select")?.value || "hormozi_gold",
+    bgm: document.getElementById("video-bgm-select")?.value || "none",
+    motion: document.getElementById("motionmaxxing-select")?.value || "none",
+    sfx: document.getElementById("earshot-sfx-select")?.value || "none",
+    broll_id: activeBroll.id || "",
+  };
+
+  btn.disabled = true;
+  btn.textContent = "Renderizando MP4 com Edge-TTS + FFmpeg...";
+  const stateBadge = document.getElementById("mockup-state-badge");
+  if (stateBadge) stateBadge.textContent = "RENDERIZANDO...";
+
+  try {
+    const res = await postJson("/api/generate-video", payload);
+    const player = document.getElementById("rendered-video-player");
+    const live = document.getElementById("live-layout-preview");
+    const actions = document.getElementById("rendered-video-actions");
+    const dlBtn = document.getElementById("btn-download-rendered-mp4");
+
+    if (live) live.style.display = "none";
+    if (player) {
+      player.src = `${res.url}&t=${Date.now()}`;
+      player.style.display = "block";
+      player.play().catch(() => {});
+    }
+    if (actions) actions.style.display = "flex";
+    if (dlBtn) {
+      dlBtn.href = `${res.url}&dl=1`;
+      dlBtn.download = res.filename;
+    }
+    if (stateBadge) stateBadge.textContent = `PRONTO • ${res.duration}s • ${res.resolution}`;
+
+    loadMediaLibrary();
+    showHudToast(`Vídeo renderizado com sucesso (${res.filename})!`);
+  } catch (err) {
+    if (stateBadge) stateBadge.textContent = "ERRO NA RENDERIZAÇÃO";
+    showHudToast(`Falha ao renderizar: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Renderizar Vídeo MP4 (FFmpeg Local)";
+  }
+});
+
+document.getElementById("btn-back-to-preview")?.addEventListener("click", showLayoutPreviewMode);
+
+// ==========================================================================
+// 2. AI & TEXT-TO-PHOTO (Proporções Reais + FLUX.1 + Sem Tarja Queimada)
+// ==========================================================================
+const AI_ASPECT_CONFIG = {
+  "1:1": { w: 1024, h: 1024, cssRatio: "1 / 1" },
+  "4:5": { w: 896, h: 1152, cssRatio: "4 / 5" },
+  "9:16": { w: 768, h: 1344, cssRatio: "9 / 16" },
+  "16:9": { w: 1344, h: 768, cssRatio: "16 / 9" },
+};
+
+const aiRuns = new Map();
+const aiGeneratedUrls = new Map(); // slotIdx -> dataUrl/src limpo
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Falha ao carregar imagem gerada"));
+    img.src = src;
+  });
+}
+
+async function waitForJob(jobId, signal, timeoutMs = 150000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeoutMs) {
     const res = await fetch("/api/ai/job?id=" + encodeURIComponent(jobId), { signal });
     const job = await res.json();
     if (job.status === "done") return job;
-    if (job.status === "error") throw new Error(job.error || "Falha na geração");
-    await new Promise(r => setTimeout(r, 1200));
+    if (job.status === "error") throw new Error(job.error || "Falha no motor geracional");
+    await new Promise((r) => setTimeout(r, 900));
   }
-  throw new Error("Tempo esgotado aguardando a imagem");
+  throw new Error("Tempo esgotado aguardando o motor geracional");
 }
 
-async function generateRealAiPhoto(canvasId, promptText, variantNum, customSeed = null) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
+function buildAiResultCards(count, aspect) {
+  const grid = document.getElementById("ai-results-grid");
+  if (!grid) return;
+  const spec = AI_ASPECT_CONFIG[aspect] || AI_ASPECT_CONFIG["16:9"];
+  grid.innerHTML = "";
+  grid.style.gridTemplateColumns = count === 1 ? "minmax(280px, 680px)" : "repeat(2, minmax(260px, 1fr))";
+  grid.style.justifyContent = "center";
+
+  for (let i = 1; i <= count; i++) {
+    const card = document.createElement("div");
+    card.className = "result-card";
+    card.innerHTML = `
+      <div class="result-img-box" style="display:flex;justify-content:center;align-items:center;background:#0b0d14;border-radius:10px;overflow:hidden;">
+        <canvas id="canvas-ai-${i}" width="${spec.w}" height="${spec.h}"
+          style="width:100%;max-height:440px;aspect-ratio:${spec.cssRatio};object-fit:contain;display:block;"></canvas>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--text-secondary);">
+        <span id="ai-meta-${i}">Variação ${i} (${aspect} • ${spec.w}×${spec.h})</span>
+      </div>
+      <div class="result-card-actions" style="margin-top:8px;">
+        <button class="btn btn-sm btn-secondary" data-ai-photo="${i}">Abrir no Photo Lab</button>
+        <button class="btn btn-sm btn-secondary" data-ai-broll="${i}">Usar no Vídeo Studio</button>
+        <button class="btn btn-sm btn-primary" data-ai-dl="${i}">Download</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+
+  grid.querySelectorAll("[data-ai-photo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = btn.getAttribute("data-ai-photo");
+      const cvs = document.getElementById(`canvas-ai-${idx}`);
+      if (!cvs) return;
+      const dataUrl = cvs.toDataURL("image/png");
+      window.PhotoLab?.addPhotoFromUrl(dataUrl, `Foto IA ${idx}`);
+      switchTab("photo");
+    });
+  });
+
+  grid.querySelectorAll("[data-ai-broll]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const idx = btn.getAttribute("data-ai-broll");
+      const cvs = document.getElementById(`canvas-ai-${idx}`);
+      if (!cvs) return;
+      await setVideoBrollFromDataUrl(cvs.toDataURL("image/png"), `ia_broll_${idx}.png`);
+    });
+  });
+
+  grid.querySelectorAll("[data-ai-dl]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = btn.getAttribute("data-ai-dl");
+      const cvs = document.getElementById(`canvas-ai-${idx}`);
+      if (!cvs) return;
+      triggerDownload(cvs.toDataURL("image/png"), `montanha_ia_${aspect.replace(":", "x")}_${idx}_${Date.now()}.png`);
+    });
+  });
+}
+
+function drawAiLoading(canvas, labelText) {
   const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = "#0b0d14";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, w - 36, h - 36);
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "bold 26px -apple-system, Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("GERANDO IMAGEM REAL (FLUX.1)...", w / 2, h / 2 - 12);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "18px -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(labelText, w / 2, h / 2 + 24);
+}
+
+async function generateOneAiSlot(slotIdx, promptText, aspect, seed) {
+  const canvasId = `canvas-ai-${slotIdx}`;
+  const canvas = document.getElementById(canvasId);
+  const metaEl = document.getElementById(`ai-meta-${slotIdx}`);
+  if (!canvas) return;
 
   if (aiRuns.has(canvasId)) aiRuns.get(canvasId).abort();
   const ctrl = new AbortController();
   aiRuns.set(canvasId, ctrl);
 
-  drawCanvasLoading(canvasId, variantNum);
+  const spec = AI_ASPECT_CONFIG[aspect] || AI_ASPECT_CONFIG["16:9"];
+  canvas.width = spec.w;
+  canvas.height = spec.h;
+  drawAiLoading(canvas, `Proporção ${aspect} (${spec.w}×${spec.h})`);
+  if (metaEl) metaEl.textContent = `Gerando Variação ${slotIdx}...`;
 
   try {
-    const job = await postJson("/api/ai/text2photo", {
-      prompt: promptText,
-      aspect: nearestAspect(w, h),
-      seed: customSeed,
-    }, ctrl.signal);
-    if (job.status === "error") throw new Error(job.error);
-
+    const job = await postJson("/api/ai/text2photo", { prompt: promptText, aspect, seed }, ctrl.signal);
     const done = job.status === "done" ? job : await waitForJob(job.job_id, ctrl.signal);
-    const img = await loadImage("/api/ai/image?id=" + encodeURIComponent(done.image_id));
-    drawCover(ctx, img, w, h);
+    const imgUrl = "/api/ai/image?id=" + encodeURIComponent(done.image_id);
+    const img = await loadImage(imgUrl);
 
-    // Sleek Badge Overlay
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-    ctx.fillRect(16, h - 50, w - 32, 36);
+    // Desenha a imagem 100% limpa na proporção exata (cover centrado sem tarja/marca)
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, spec.w, spec.h);
+    const scale = Math.max(spec.w / img.width, spec.h / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    ctx.drawImage(img, (spec.w - dw) / 2, (spec.h - dh) / 2, dw, dh);
 
-    ctx.strokeStyle = variantNum === 1 ? 'rgba(245, 158, 11, 0.6)' : 'rgba(56, 189, 248, 0.6)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(16, h - 50, w - 32, 36);
-
-    ctx.font = 'bold 11px -apple-system, sans-serif';
-    ctx.fillStyle = variantNum === 1 ? '#fbbf24' : '#38bdf8';
-    ctx.fillText(`⚡ FOTO REAL IA • VARIAÇÃO ${variantNum} (${done.provider})`, 28, h - 28);
-
-    ctx.font = '10px -apple-system, sans-serif';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('8K Photorealistic &bull; Coach Montanha Style', 260, h - 28);
-
-    showHudToast(`✅ Variação ${variantNum} pronta (${done.provider})`, "📸");
+    aiGeneratedUrls.set(slotIdx, imgUrl);
+    if (metaEl) metaEl.textContent = `Variação ${slotIdx} pronta • ${aspect} (${spec.w}×${spec.h}) • Motor: ${done.provider}`;
   } catch (err) {
     if (err.name === "AbortError") return;
-    console.error("[IA foto]", err);
-    try {
-      const sample = await loadImage(variantNum === 1 ? "sample_flux_1.jpg" : "sample_flux_2.jpg");
-      drawCover(ctx, sample, w, h);
-    } catch (_) { }
-    showHudToast(`⚠️ Não foi possível gerar: ${err.message}`, "⚠️");
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#130d10";
+    ctx.fillRect(0, 0, spec.w, spec.h);
+    ctx.fillStyle = "#f87171";
+    ctx.font = "bold 22px -apple-system, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Falha na geração desta variação", spec.w / 2, spec.h / 2 - 10);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "16px -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(String(err.message).slice(0, 90), spec.w / 2, spec.h / 2 + 22);
+    if (metaEl) metaEl.textContent = `Erro: ${err.message}`;
+    showHudToast(`Erro na Variação ${slotIdx}: ${err.message}`);
   } finally {
     if (aiRuns.get(canvasId) === ctrl) aiRuns.delete(canvasId);
   }
 }
 
-function renderProceduralPhoto(canvasId, promptText, variantNum) {
-  // Try loading local photorealistic sample first
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width;
-  const h = canvas.height;
+async function initAiPlaceholders() {
+  const aspect = document.getElementById("ai-aspect-select")?.value || "16:9";
+  const count = parseInt(document.getElementById("ai-count-select")?.value || "2", 10);
+  buildAiResultCards(count, aspect);
+  const spec = AI_ASPECT_CONFIG[aspect] || AI_ASPECT_CONFIG["16:9"];
 
-  const localImg = new Image();
-  localImg.src = variantNum === 1 ? 'sample_flux_1.jpg' : 'sample_flux_2.jpg';
-  localImg.onload = () => {
-    ctx.drawImage(localImg, 0, 0, w, h);
-
-    // Overlay tag
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-    ctx.fillRect(16, h - 50, w - 32, 36);
-    ctx.strokeStyle = variantNum === 1 ? 'rgba(245, 158, 11, 0.6)' : 'rgba(56, 189, 248, 0.6)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(16, h - 50, w - 32, 36);
-    ctx.font = 'bold 11px -apple-system, sans-serif';
-    ctx.fillStyle = variantNum === 1 ? '#fbbf24' : '#38bdf8';
-    ctx.fillText(`⚡ FOTO REAL FLUX.1 • VARIAÇÃO ${variantNum}`, 28, h - 28);
-  };
-  localImg.onerror = () => {
-    // Basic gradient fallback only if images missing
-    ctx.fillStyle = '#11131a';
-    ctx.fillRect(0, 0, w, h);
-  };
-}
-
-// Generate AI Button Click Handler
-const btnGenerateAi = document.getElementById('btn-generate-ai');
-if (btnGenerateAi) {
-  btnGenerateAi.addEventListener('click', () => {
-    const promptInput = document.getElementById('ai-prompt-input');
-    const promptText = promptInput ? promptInput.value.trim() : "Foto profissional Coach Montanha agachamento livre";
-
-    btnGenerateAi.disabled = true;
-    btnGenerateAi.innerHTML = `<span>⏳</span> Conectando à IA Neural Flux.1 (8K)...`;
-    showHudToast("Conectando aos clusters neurais do Flux.1...", "⚡");
-
-    generateRealAiPhoto('canvas-ai-1', promptText, 1, Math.floor(Math.random() * 888888));
-    generateRealAiPhoto('canvas-ai-2', promptText, 2, Math.floor(Math.random() * 888888) + 100);
-
-    setTimeout(() => {
-      btnGenerateAi.disabled = false;
-      btnGenerateAi.innerHTML = `<span>⚡</span> Gerar Fotos Profissionais`;
-    }, 4000);
-  });
-}
-
-// Transfer AI Generated Image to Photo Lab
-function transferAiToPhoto(canvasId) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const dataUrl = canvas.toDataURL('image/png');
-  if (window.PhotoLab && typeof window.PhotoLab.addPhotoFromUrl === 'function') {
-    window.PhotoLab.addPhotoFromUrl(dataUrl, 'Foto Neural AI');
+  for (let i = 1; i <= count; i++) {
+    const cvs = document.getElementById(`canvas-ai-${i}`);
+    if (!cvs) continue;
+    try {
+      const sample = await loadImage(i % 2 === 1 ? "sample_flux_1.jpg" : "sample_flux_2.jpg");
+      const ctx = cvs.getContext("2d");
+      const scale = Math.max(spec.w / sample.width, spec.h / sample.height);
+      const dw = sample.width * scale, dh = sample.height * scale;
+      ctx.drawImage(sample, (spec.w - dw) / 2, (spec.h - dh) / 2, dw, dh);
+    } catch (_) {}
   }
-  switchTab('photo');
-  showHudToast("Imagem carregada no Photo Lab para edição!", "📸");
 }
 
-// Transfer AI Generated Image to Canvix
-function transferAiToCanvix(canvasId) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const dataUrl = canvas.toDataURL('image/png');
-  const artboard = document.getElementById('main-artboard');
-  if (artboard) {
-    artboard.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.85)), url("${dataUrl}")`;
-    artboard.style.backgroundSize = 'cover';
-    artboard.style.backgroundPosition = 'center';
+document.getElementById("ai-aspect-select")?.addEventListener("change", initAiPlaceholders);
+document.getElementById("ai-count-select")?.addEventListener("change", initAiPlaceholders);
+
+document.getElementById("btn-generate-ai")?.addEventListener("click", async () => {
+  const btn = document.getElementById("btn-generate-ai");
+  const promptText = (document.getElementById("ai-prompt-input")?.value || "").trim();
+  if (!promptText) {
+    showHudToast("Digite a descrição da foto antes de gerar.");
+    return;
   }
-  switchTab('canvix');
-  showHudToast("Imagem aplicada como fundo no Canvix!", "🎨");
-}
+  const aspect = document.getElementById("ai-aspect-select")?.value || "16:9";
+  const count = parseInt(document.getElementById("ai-count-select")?.value || "2", 10);
 
-// Download AI Generated Image
-function downloadAiImage(canvasId, varNum) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const dataUrl = canvas.toDataURL('image/png');
-  triggerDownload(dataUrl, `montanha_ai_variacao_${varNum}_${Date.now()}.png`);
-  showHudToast(`Download da Variação ${varNum} iniciado!`, "⬇️");
-}
+  buildAiResultCards(count, aspect);
 
-document.getElementById('btn-ai-to-photo-1')?.addEventListener('click', () => transferAiToPhoto('canvas-ai-1'));
-document.getElementById('btn-ai-to-photo-2')?.addEventListener('click', () => transferAiToPhoto('canvas-ai-2'));
-document.getElementById('btn-ai-to-canvix-1')?.addEventListener('click', () => transferAiToCanvix('canvas-ai-1'));
-document.getElementById('btn-ai-to-canvix-2')?.addEventListener('click', () => transferAiToCanvix('canvas-ai-2'));
-document.getElementById('btn-ai-download-1')?.addEventListener('click', () => downloadAiImage('canvas-ai-1', 1));
-document.getElementById('btn-ai-download-2')?.addEventListener('click', () => downloadAiImage('canvas-ai-2', 2));
+  btn.disabled = true;
+  btn.textContent = "Gerando com FLUX.1...";
+  const baseSeed = Math.floor(Math.random() * 900000) + 1000;
 
-// ==========================================================================
-// 2. CANVIX DESIGN STUDIO ENGINE
-// ==========================================================================
-// Format Switcher
-document.querySelectorAll('.fmt-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.fmt-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const artboard = document.getElementById('main-artboard');
-    if (!artboard) return;
-    const txt = btn.innerText;
-    if (txt.includes('1:1')) {
-      artboard.style.width = '520px';
-      artboard.style.height = '520px';
-      showHudToast('Canvix: Formato 1:1 Quadrado (Feed)', '🎨');
-    } else if (txt.includes('9:16')) {
-      artboard.style.width = '340px';
-      artboard.style.height = '604px';
-      showHudToast('Canvix: Formato 9:16 Stories/Reels Cover', '📱');
-    } else if (txt.includes('16:9')) {
-      artboard.style.width = '640px';
-      artboard.style.height = '360px';
-      showHudToast('Canvix: Formato 16:9 Banner YouTube', '🖥️');
-    }
-  });
-});
-
-// Font Select
-const canvixFontSelect = document.getElementById('canvix-font-select');
-if (canvixFontSelect) {
-  canvixFontSelect.addEventListener('change', () => {
-    const font = canvixFontSelect.value;
-    const headline = document.querySelector('.art-headline');
-    const subhead = document.querySelector('.art-subhead');
-    if (headline) headline.style.fontFamily = font;
-    if (subhead) subhead.style.fontFamily = font;
-    showHudToast('Tipografia atualizada!', '✍️');
-  });
-}
-
-// Palette Swatches
-document.querySelectorAll('.color-swatch').forEach(swatch => {
-  swatch.addEventListener('click', () => {
-    const color = swatch.getAttribute('data-color');
-    const bg = swatch.getAttribute('data-bg');
-    const artboard = document.getElementById('main-artboard');
-    if (artboard) {
-      if (bg) artboard.style.background = bg;
-      if (color) artboard.style.borderColor = color;
-      const tag = artboard.querySelector('.art-tag');
-      if (tag && color) tag.style.background = color;
-    }
-    showHudToast('Paleta de cores aplicada!', '🎨');
-  });
-});
-
-// Element Chips (Badges & Stamps)
-document.querySelectorAll('.elem-chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    const artboard = document.getElementById('main-artboard');
-    if (!artboard) return;
-    const inner = artboard.querySelector('.artboard-inner');
-    const text = chip.innerText;
-
-    if (text.includes('Selo Oficial')) {
-      let badge = document.getElementById('art-official-seal');
-      if (badge) {
-        badge.remove();
-        showHudToast('Selo Oficial removido', '🏷️');
-      } else {
-        badge = document.createElement('div');
-        badge.id = 'art-official-seal';
-        badge.style.cssText = 'background:#f59e0b; color:#111; font-weight:900; font-size:10px; padding:4px 8px; border-radius:4px; display:inline-block; margin-top:8px; align-self:flex-start;';
-        badge.innerText = '🛡️ SELO DE EXCELÊNCIA COACH MONTANHA';
-        inner.insertBefore(badge, inner.children[1]);
-        showHudToast('Selo Oficial adicionado à arte!', '🏷️');
-      }
-    } else if (text.includes('Alta Performance')) {
-      let badge = document.getElementById('art-perf-badge');
-      if (badge) {
-        badge.remove();
-        showHudToast('Badge removida', '⚡');
-      } else {
-        badge = document.createElement('div');
-        badge.id = 'art-perf-badge';
-        badge.style.cssText = 'background:rgba(239, 68, 68, 0.9); color:#fff; font-weight:900; font-size:10px; padding:3px 8px; border-radius:4px; display:inline-block; margin-top:6px; align-self:flex-start;';
-        badge.innerText = '🔥 PROTOCOLO ALTA PERFORMANCE';
-        inner.insertBefore(badge, inner.children[1]);
-        showHudToast('Badge Alta Performance adicionada!', '⚡');
-      }
-    } else if (text.includes('Marcador de Carrossel')) {
-      const slideBadge = document.getElementById('canvix-slide-badge');
-      if (slideBadge) {
-        let current = parseInt(slideBadge.innerText.replace(/\D/g, '') || '1');
-        current = current >= 5 ? 1 : current + 1;
-        slideBadge.innerText = `SLIDE ${current} DE 5 →`;
-        showHudToast(`Marcador atualizado para Slide ${current}!`, '🔢');
-      }
-    } else if (text.includes('Chamada para Ação')) {
-      let cta = document.getElementById('art-cta-box');
-      if (cta) {
-        cta.remove();
-        showHudToast('CTA removida', '🎯');
-      } else {
-        cta = document.createElement('div');
-        cta.id = 'art-cta-box';
-        cta.style.cssText = 'background:#111; border:1px solid #f59e0b; color:#f59e0b; font-weight:800; font-size:11px; padding:8px 12px; border-radius:6px; margin-top:10px; text-align:center;';
-        cta.innerText = '👉 COMENTE "FORÇA" PARA RECEBER A CONSULTORIA COMPLETA';
-        inner.appendChild(cta);
-        showHudToast('CTA adicionada ao final da arte!', '🎯');
-      }
-    }
-  });
-});
-
-// Canvix High-Resolution Export
-const btnExportCanvix = document.getElementById('btn-export-canvix');
-if (btnExportCanvix) {
-  btnExportCanvix.addEventListener('click', () => {
-    btnExportCanvix.disabled = true;
-    btnExportCanvix.innerText = '⏳ Renderizando em 4K...';
-
-    setTimeout(() => {
-      const artboard = document.getElementById('main-artboard');
-      const tagText = artboard.querySelector('.art-tag')?.innerText || "GUIA COACH MONTANHA";
-      const headlineText = artboard.querySelector('.art-headline')?.innerText || "PROGRESSÃO DE FORÇA";
-      const subheadText = artboard.querySelector('.art-subhead')?.innerText || "";
-      const authorText = artboard.querySelector('.art-author')?.innerText || "@coachmontanha";
-
-      // Create offscreen 4K canvas (2160x2160)
-      const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = 2160;
-      exportCanvas.height = 2160;
-      const ctx = exportCanvas.getContext('2d');
-
-      // Gradient background
-      const grad = ctx.createRadialGradient(1800, 400, 200, 1080, 1080, 1500);
-      grad.addColorStop(0, '#362910');
-      grad.addColorStop(0.65, '#12141c');
-      grad.addColorStop(1, '#090a0f');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 2160, 2160);
-
-      // Gold border
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(40, 40, 2080, 2080);
-
-      // Tag Badge
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(120, 160, 600, 64);
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 32px sans-serif';
-      ctx.fillText(tagText, 140, 204);
-
-      // Headline Text with wrap
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 88px sans-serif';
-      const words = headlineText.split(' ');
-      let line = '';
-      let y = 460;
-      for (let n = 0; n < words.length; n++) {
-        let testLine = line + words[n] + ' ';
-        let metrics = ctx.measureText(testLine);
-        if (metrics.width > 1850 && n > 0) {
-          ctx.fillText(line, 120, y);
-          line = words[n] + ' ';
-          y += 110;
-        } else {
-          line = testLine;
-        }
-      }
-      ctx.fillText(line, 120, y);
-
-      // Subhead Text
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '500 48px sans-serif';
-      ctx.fillText(subheadText.substring(0, 75) + '...', 120, y + 140);
-
-      // Footer
-      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(120, 1950);
-      ctx.lineTo(2040, 1950);
-      ctx.stroke();
-
-      ctx.fillStyle = '#f59e0b';
-      ctx.font = 'bold 44px sans-serif';
-      ctx.fillText(authorText, 120, 2020);
-      ctx.fillText('SLIDE 1 DE 5 →', 1680, 2020);
-
-      // Trigger download
-      const dataUrl = exportCanvas.toDataURL('image/png');
-      triggerDownload(dataUrl, `arte_canvix_coach_montanha_${Date.now()}.png`);
-
-      btnExportCanvix.disabled = false;
-      btnExportCanvix.innerText = '🚀 Exportar Arte em Alta Resolução';
-      showHudToast('✅ Arte 4K exportada com sucesso!', '🎨');
-    }, 600);
-  });
-}
-
-// ==========================================================================
-// 3. VÍDEO STUDIO ENGINE (Multi-format + Speech Preview + Timeline Player)
-// ==========================================================================
-let isVideoPlaying = false;
-let videoScrubInterval = null;
-let currentScrubPercent = 36;
-
-const btnRenderVideo = document.getElementById('btn-render-video');
-if (btnRenderVideo) {
-  btnRenderVideo.addEventListener('click', () => {
-    btnRenderVideo.disabled = true;
-    btnRenderVideo.innerHTML = `<span>⏳</span> Renderizando Vídeo com FFmpeg Local...`;
-
-    let progress = 0;
-    const track = document.querySelector('.scrubber-progress');
-    const readout = document.querySelector('.time-readout');
-
-    const interval = setInterval(() => {
-      progress += 20;
-      if (track) track.style.width = `${progress}%`;
-      if (readout) readout.innerText = `Render: ${progress}% (Codificando H.264 60FPS)`;
-
-      if (progress >= 100) {
-        clearInterval(interval);
-        btnRenderVideo.disabled = false;
-        btnRenderVideo.innerHTML = `<span>⚡</span> Renderizar Vídeo 9:16 (FFmpeg Local)`;
-        if (readout) readout.innerText = `00:38 / 00:38 • RENDER CONCLUÍDO`;
-        showHudToast('🎬 Vídeo 9:16 renderizado com sucesso via FFmpeg!', '⚡');
-      }
-    }, 300);
-  });
-}
-
-// Audio Preview with Web Speech or Neural Synth
-const btnAudioPreview = document.getElementById('btn-audio-preview');
-if (btnAudioPreview) {
-  btnAudioPreview.addEventListener('click', () => {
-    const textarea = document.querySelector('.editor-sidebar .input-textarea');
-    const text = textarea ? textarea.value.trim() : "Coach Montanha alta performance";
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'pt-BR';
-      utterance.rate = 1.05;
-      utterance.pitch = 0.95; // Lower pitch for masculine imposing tone
-
-      // Highlight subtitle words on boundary
-      utterance.onboundary = (e) => {
-        const highlight = document.querySelector('.word-highlight');
-        if (highlight && e.name === 'word') {
-          highlight.style.background = '#f59e0b';
-          highlight.style.color = '#111';
-        }
-      };
-
-      utterance.onend = () => {
-        showHudToast('Locução neural concluída!', '🎧');
-      };
-
-      window.speechSynthesis.speak(utterance);
-      showHudToast('🎧 Reproduzindo locução neural pt-BR...', '🔊');
-    } else {
-      showHudToast('Áudio preview acionado no SoundCraft!', '🎧');
-    }
-  });
-}
-
-// Player Play/Pause and Scrubber
-const playBtn = document.querySelector('.play-btn');
-if (playBtn) {
-  playBtn.addEventListener('click', () => {
-    isVideoPlaying = !isVideoPlaying;
-    playBtn.innerText = isVideoPlaying ? '⏸' : '▶';
-
-    if (isVideoPlaying) {
-      showHudToast('Reproduzindo prévia do vídeo...', '▶');
-      const track = document.querySelector('.scrubber-progress');
-      const readout = document.querySelector('.time-readout');
-
-      videoScrubInterval = setInterval(() => {
-        currentScrubPercent += 2;
-        if (currentScrubPercent > 100) currentScrubPercent = 0;
-        if (track) track.style.width = `${currentScrubPercent}%`;
-
-        const curSeconds = Math.floor((currentScrubPercent / 100) * 38);
-        const curStr = curSeconds < 10 ? `0${curSeconds}` : `${curSeconds}`;
-        if (readout) readout.innerText = `00:${curStr} / 00:38`;
-      }, 200);
-    } else {
-      clearInterval(videoScrubInterval);
-      showHudToast('Vídeo pausado', '⏸');
-    }
-  });
-}
-
-// Player Rewind / Forward
-document.querySelectorAll('.player-controls .ctl-btn').forEach(btn => {
-  if (btn.innerText === '⏮') {
-    btn.addEventListener('click', () => {
-      currentScrubPercent = 0;
-      const track = document.querySelector('.scrubber-progress');
-      if (track) track.style.width = '0%';
-      const readout = document.querySelector('.time-readout');
-      if (readout) readout.innerText = `00:00 / 00:38`;
-      showHudToast('Reiniciado para o início', '⏮');
-    });
-  } else if (btn.innerText === '⏭') {
-    btn.addEventListener('click', () => {
-      currentScrubPercent = 100;
-      const track = document.querySelector('.scrubber-progress');
-      if (track) track.style.width = '100%';
-      const readout = document.querySelector('.time-readout');
-      if (readout) readout.innerText = `00:38 / 00:38`;
-      showHudToast('Avançado para o final', '⏭');
-    });
+  const tasks = [];
+  for (let i = 1; i <= count; i++) {
+    tasks.push(generateOneAiSlot(i, promptText, aspect, baseSeed + i * 137));
   }
+  await Promise.allSettled(tasks);
+
+  btn.disabled = false;
+  btn.textContent = "Gerar Fotos Profissionais";
 });
 
 // ==========================================================================
-// 4. PHOTO LAB ENGINE CONNECTOR
-// Core Studio, Filmstrip & Tools handled natively by window.PhotoLab & PhotoEngine
+// 3. CENTRAL DE MÍDIAS & VISÃO GERAL (Arquivos Reais de /api/videos)
 // ==========================================================================
-
-// ==========================================================================
-// 5. MODAL EXPORT & QUICK SEARCH (Ctrl+K)
-// ==========================================================================
-function openExportModal() {
-  const modal = document.getElementById('export-modal');
-  if (modal) modal.classList.add('active');
+function formatBytes(bytes) {
+  if (!bytes) return "0 KB";
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
-function closeExportModal() {
-  const modal = document.getElementById('export-modal');
-  if (modal) modal.classList.remove('active');
-}
-
-document.getElementById('btn-open-export')?.addEventListener('click', openExportModal);
-
-// Quick Search Ctrl+K
-document.getElementById('btn-quick-search')?.addEventListener('click', () => {
-  const term = prompt("🔍 Busca Rápida (Digite: video, photo, canvix, ai, drive):");
-  if (term) {
-    const t = term.toLowerCase();
-    if (t.includes('vid') || t.includes('reel')) switchTab('video');
-    else if (t.includes('pho') || t.includes('fot')) switchTab('photo');
-    else if (t.includes('can') || t.includes('des') || t.includes('art')) switchTab('canvix');
-    else if (t.includes('ai') || t.includes('ia') || t.includes('tex')) switchTab('ai');
-    else if (t.includes('dri') || t.includes('mid') || t.includes('med')) switchTab('media');
-    else switchTab('hub');
-  }
-});
-
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeExportModal();
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    document.getElementById('btn-quick-search')?.click();
-  }
-});
-
-// ==========================================================================
-// 6. MOTIONMAXXING / ONETAKE 60 FPS CODE-DRIVEN MOTION GRAPHICS
-// ==========================================================================
-function updateMotionOverlay(type) {
-  const container = document.getElementById('motion-element-container');
-  if (!container) return;
-
-  if (type === 'timer') {
-    container.innerHTML = `
-      <div class="motion-timer-card">
-        <span style="color:#f59e0b; font-size:16px;">⏱️</span>
-        <strong style="font-size:14px; color:#fff; font-family:var(--font-mono);">00:45s REST</strong>
-      </div>
-    `;
-    showHudToast('MotionMaxxing: Cronômetro 60 FPS Ativado!', '⏱️');
-  } else if (type === 'rpe') {
-    container.innerHTML = `
-      <div class="motion-rpe-card">
-        <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#ef4444; gap:16px;">
-          <span>INTENSIDADE</span> <span>RPE 9.0 (180 KG)</span>
-        </div>
-        <div class="rpe-bar-bg"><div class="rpe-bar-fill"></div></div>
-      </div>
-    `;
-    showHudToast('MotionMaxxing: Card Biomecânico RPE 9.0 Ativado!', '📊');
-  } else if (type === 'reps') {
-    container.innerHTML = `
-      <div class="motion-timer-card" style="border-color:#10b981;">
-        <span style="color:#10b981; font-size:16px;">🔥</span>
-        <strong style="font-size:13px; color:#fff;">SÉRIE 3 / 4 &bull; REP 8</strong>
-      </div>
-    `;
-    showHudToast('MotionMaxxing: Contador de Séries & Repetições Ativado!', '🔥');
-  } else {
-    container.innerHTML = '';
-    showHudToast('MotionMaxxing: Tipografia Cinética Hormozi Ativa!', '⚡');
-  }
-}
-
-// ==========================================================================
-// 7. KOKON-PHOTO (NATURAL LANGUAGE PHOTO MODIFICATION ENGINE)
-// Integrated directly into window.PhotoLab with live canvas processing
-// ==========================================================================
-
-// ==========================================================================
-// 8. MONEYPRINTERTURBO AUTOMATED B-ROLL MATCHING ENGINE
-// ==========================================================================
-function scanScriptForBroll(scriptText) {
-  const container = document.getElementById('broll-chips-container');
-  if (!container) return;
-
-  const text = scriptText.toLowerCase();
-  const brollMatches = [];
-
-  if (text.includes('agach') || text.includes('squat')) {
-    brollMatches.push({ time: '0:00-0:12', name: '🏋️ Agachamento Livre (Técnica)' });
-  }
-  if (text.includes('terra') || text.includes('deadlift')) {
-    brollMatches.push({ time: '0:00-0:14', name: '⚡ Levantamento Terra (Saída)' });
-  }
-  if (text.includes('torque') || text.includes('lombar') || text.includes('coluna')) {
-    brollMatches.push({ time: '0:12-0:25', name: '🛡️ Biomecânica de Torque & Coluna' });
-  }
-  if (text.includes('carga') || text.includes('peso') || text.includes('força')) {
-    brollMatches.push({ time: '0:18-0:30', name: '🔥 Carga Máxima & RPE 9.0' });
-  }
-  if (text.includes('técnica') || text.includes('postura') || text.includes('movimento')) {
-    brollMatches.push({ time: '0:25-0:38', name: '✅ Finalização e Trava Articular' });
-  }
-
-  if (brollMatches.length === 0) {
-    brollMatches.push({ time: '0:00-0:38', name: '🏋️ Treino de Força Coach Montanha' });
-  }
-
-  container.innerHTML = brollMatches.map((m, idx) => `
-    <span class="chip-sm ${idx === 0 ? 'active' : ''}" onclick="selectBrollScene('${m.name}')">
-      ${m.name} (${m.time})
-    </span>
-  `).join('');
-}
-
-function selectBrollScene(sceneName) {
-  const sceneTag = document.getElementById('video-scene-tag');
-  if (sceneTag) sceneTag.innerText = sceneName.toUpperCase();
-  showHudToast(`B-Roll selecionado: ${sceneName}`, '🎞️');
-}
-
-// Auto-scan on textarea input
-const videoScriptArea = document.querySelector('.editor-sidebar .input-textarea');
-if (videoScriptArea) {
-  videoScriptArea.addEventListener('input', () => {
-    scanScriptForBroll(videoScriptArea.value);
-  });
-}
-
-// ==========================================================================
-// 9. COBALT STEALTH B-ROLL HARVESTER & EARSHOT AUDIO SFX
-// ==========================================================================
-const btnCobaltFetch = document.getElementById('btn-cobalt-fetch');
-if (btnCobaltFetch) {
-  btnCobaltFetch.addEventListener('click', () => {
-    const input = document.getElementById('cobalt-url-input');
-    const url = input ? input.value.trim() : '';
-    if (!url) {
-      showHudToast('Por favor, cole um link de vídeo do Instagram/TikTok/YouTube', '⚠️');
-      return;
-    }
-
-    btnCobaltFetch.disabled = true;
-    btnCobaltFetch.innerText = '⏳ Baixando...';
-
-    setTimeout(() => {
-      btnCobaltFetch.disabled = false;
-      btnCobaltFetch.innerText = '📥 Importar B-Roll';
-      if (input) input.value = '';
-
-      const container = document.getElementById('broll-chips-container');
-      if (container) {
-        const newChip = document.createElement('span');
-        newChip.className = 'chip-sm active';
-        newChip.innerText = '📥 B-Roll Cobalt (Sem Marca d\'Água)';
-        newChip.onclick = () => selectBrollScene('B-Roll Cobalt Importado');
-        container.insertBefore(newChip, container.firstChild);
-      }
-
-      showHudToast('✅ B-Roll baixado via Cobalt e adicionado ao projeto!', '📥');
-    }, 1200);
-  });
-}
-
-// Earshot Audio Web Audio SFX Synthesizer
-function playEarshotSfx(sfxType) {
+async function loadMediaLibrary() {
+  const grid = document.getElementById("media-library-grid");
+  const recentList = document.getElementById("hub-recent-list");
   try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    const ctx = new AudioContext();
+    const res = await fetch("/api/videos");
+    const data = await res.json();
+    const items = data.videos || [];
 
-    if (sfxType === 'drop') {
-      // Heavy Barbell Drop impact (Sub bass thump + noise decay)
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(110, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.35);
-      gain.gain.setValueAtTime(0.7, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.45);
-    } else if (sfxType === 'whoosh') {
-      // Cinematic Swoosh
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(200, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.15);
-      osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.3);
-      gain.gain.setValueAtTime(0.01, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.35);
-    } else if (sfxType === 'beep') {
-      // High training timer beep
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      gain.gain.setValueAtTime(0.4, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.18);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.2);
-    } else if (sfxType === 'heartbeat') {
-      // Double thump heartbeat
-      const playThump = (time) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(65, time);
-        osc.frequency.exponentialRampToValueAtTime(38, time + 0.15);
-        gain.gain.setValueAtTime(0.5, time);
-        gain.gain.exponentialRampToValueAtTime(0.01, time + 0.18);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(time);
-        osc.stop(time + 0.2);
-      };
-      playThump(ctx.currentTime);
-      playThump(ctx.currentTime + 0.22);
+    if (recentList) {
+      if (!items.length) {
+        recentList.innerHTML = `<div style="color:var(--text-secondary);font-size:12px;padding:12px 0;">Nenhum arquivo renderizado ainda na pasta output.</div>`;
+      } else {
+        recentList.innerHTML = items.slice(0, 5).map((v) => `
+          <div class="queue-item" style="cursor:pointer;" onclick="window.open('${v.url}', '_blank')">
+            <div class="q-info">
+              <strong>${v.name}</strong>
+              <span>${v.is_video ? "Vídeo MP4" : "Imagem"} &bull; ${formatBytes(v.size)}</span>
+            </div>
+            <a href="${v.url}&dl=1" download="${v.name}" onclick="event.stopPropagation();" class="q-badge badge-done" style="text-decoration:none;">Baixar</a>
+          </div>
+        `).join("");
+      }
     }
-  } catch (e) {}
+
+    if (grid) {
+      if (!items.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-secondary);padding:28px;text-align:center;background:var(--bg-card);border-radius:12px;border:1px solid var(--border-subtle);">Nenhum vídeo ou imagem na pasta output ainda. Renderize um vídeo no Vídeo Studio para vê-lo aqui.</div>`;
+      } else {
+        grid.innerHTML = items.map((v) => `
+          <div class="media-card">
+            <div class="media-thumb" style="background:#0b0d14;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;">
+              ${v.is_video
+                ? `<video src="${v.url}" muted preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video><span class="m-play">MP4</span>`
+                : `<img src="${v.url}" alt="${v.name}" style="width:100%;height:100%;object-fit:cover;">`
+              }
+            </div>
+            <div class="media-meta">
+              <strong style="word-break:break-all;">${v.name}</strong>
+              <span>${formatBytes(v.size)}</span>
+              <div class="m-links">
+                <a href="${v.url}&dl=1" download="${v.name}" class="link-download">Download</a>
+                <a href="${v.url}" target="_blank" class="link-open">Visualizar</a>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+  } catch (_) {}
 }
 
-const earshotSelect = document.getElementById('earshot-sfx-select');
-if (earshotSelect) {
-  earshotSelect.addEventListener('change', () => {
-    playEarshotSfx(earshotSelect.value);
-    showHudToast(`Earshot SFX: ${earshotSelect.options[earshotSelect.selectedIndex].text}`, '💥');
-  });
-}
-
-// Initial rendering of Procedural AI Canvases on Page Load
-window.addEventListener('DOMContentLoaded', () => {
-  renderProceduralPhoto('canvas-ai-1', 'Atleta Coach Montanha agachamento livre', 1);
-  renderProceduralPhoto('canvas-ai-2', 'Iluminação 3 pontos editorial', 2);
-  scanScriptForBroll("agachamento lombar torque coluna postura");
+document.getElementById("btn-refresh-media")?.addEventListener("click", () => {
+  loadMediaLibrary();
+  showHudToast("Lista de mídias atualizada.");
 });
 
-// Run once immediately in case already loaded
-renderProceduralPhoto('canvas-ai-1', 'Atleta Coach Montanha agachamento livre', 1);
-renderProceduralPhoto('canvas-ai-2', 'Iluminação 3 pontos editorial', 2);
-scanScriptForBroll("agachamento lombar torque coluna postura");
+document.getElementById("btn-open-local-folder")?.addEventListener("click", async () => {
+  try {
+    await postJson("/api/open-output-folder", {});
+    showHudToast("Pasta local aberta no Windows Explorer.");
+  } catch (err) {
+    showHudToast(err.message);
+  }
+});
+
+// Inicialização
+window.addEventListener("DOMContentLoaded", () => {
+  updateVideoMockupFormat("9:16");
+  updateLiveSubtitlePreview();
+  updateMotionOverlay("kinetic");
+  initAiPlaceholders();
+  loadMediaLibrary();
+});

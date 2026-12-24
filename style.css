@@ -156,7 +156,7 @@ body {
   display: flex;
   align-items: center;
   gap: 7px;
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
 }
 
 .status-pill:hover {
@@ -204,7 +204,7 @@ body {
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
   letter-spacing: -0.01em;
 }
 
@@ -269,7 +269,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
 }
 
 .nav-tab:hover {
@@ -329,7 +329,7 @@ body {
   border-radius: var(--radius-lg);
   padding: 26px;
   box-shadow: var(--shadow-card);
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
   position: relative;
   overflow: hidden;
 }
@@ -391,7 +391,7 @@ body {
   gap: 16px;
   cursor: pointer;
   text-align: left;
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
 }
 
 .launcher-btn:hover {
@@ -507,7 +507,7 @@ body {
   border: 1px solid var(--border-subtle);
   padding: 14px 18px;
   border-radius: var(--radius-md);
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
 }
 
 .queue-item:hover {
@@ -651,7 +651,7 @@ body {
   padding: 12px 14px;
   font-size: 16px !important; /* IMPECCABLE MOBILE HIG RULE */
   font-family: inherit;
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
 }
 
 .input-text:focus, .input-textarea:focus, .input-select:focus {
@@ -697,7 +697,7 @@ body {
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(245, 158, 11, 0.1);
-  transition: all 0.4s var(--spring-easing);
+  transition: transform 0.4s var(--spring-easing), opacity 0.4s var(--spring-easing), background-color 0.4s var(--spring-easing), border-color 0.4s var(--spring-easing), color 0.4s var(--spring-easing), box-shadow 0.4s var(--spring-easing);
 }
 
 .mockup-header {
@@ -824,7 +824,7 @@ body {
   cursor: pointer;
   padding: 6px;
   border-radius: 4px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ctl-btn:hover {
@@ -886,7 +886,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
 }
 
@@ -947,7 +947,7 @@ body {
   gap: 6px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
 }
 
@@ -971,7 +971,7 @@ body {
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
 }
 
@@ -999,7 +999,7 @@ body {
   overflow: hidden;
   cursor: pointer;
   background: #0d0e14;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .filmstrip-item:hover {
@@ -1206,7 +1206,7 @@ body {
   align-items: center;
   gap: 6px;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1242,7 +1242,7 @@ body {
   border-radius: 4px;
   cursor: pointer;
   text-align: center;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1351,7 +1351,7 @@ body {
   cursor: pointer;
   font-size: 11px;
   font-weight: 700;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .hud-btn:hover {
@@ -1405,7 +1405,7 @@ body {
   border-radius: 8px;
   padding: 10px 12px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .fmt-card:hover {
@@ -1478,7 +1478,7 @@ body {
   font-weight: 700;
   border-radius: var(--radius-xs);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .fmt-btn.active {
@@ -1503,7 +1503,7 @@ body {
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
 }
 
 .elem-chip:hover {
@@ -1551,7 +1551,7 @@ body {
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), 0 0 35px var(--primary-glow);
   display: flex;
   padding: 40px;
-  transition: all 0.3s var(--spring-easing);
+  transition: transform 0.3s var(--spring-easing), opacity 0.3s var(--spring-easing), background-color 0.3s var(--spring-easing), border-color 0.3s var(--spring-easing), color 0.3s var(--spring-easing), box-shadow 0.3s var(--spring-easing);
 }
 
 .artboard-inner {
@@ -1762,7 +1762,7 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all var(--spring-duration) var(--spring-easing);
+  transition: transform var(--spring-duration) var(--spring-easing), opacity var(--spring-duration) var(--spring-easing), background-color var(--spring-duration) var(--spring-easing), border-color var(--spring-duration) var(--spring-easing), color var(--spring-duration) var(--spring-easing), box-shadow var(--spring-duration) var(--spring-easing);
 }
 
 .media-card:hover {
@@ -1943,7 +1943,7 @@ body {
   padding: 4px 8px;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .chip-sm:hover, .chip-sm.active {
@@ -2017,7 +2017,7 @@ body {
   z-index: 2000;
   transform: translateY(100px);
   opacity: 0;
-  transition: all 0.3s var(--spring-easing);
+  transition: transform 0.3s var(--spring-easing), opacity 0.3s var(--spring-easing), background-color 0.3s var(--spring-easing), border-color 0.3s var(--spring-easing), color 0.3s var(--spring-easing), box-shadow 0.3s var(--spring-easing);
 }
 
 .hud-toast.show {
