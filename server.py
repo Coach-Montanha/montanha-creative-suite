@@ -88,6 +88,18 @@ def resolve_broll_id(broll_id: str):
     return full if os.path.isfile(full) else None
 
 
+def resolve_medialab_export(filename: str):
+    if not filename or filename != os.path.basename(filename):
+        return None
+    cfg = load_config()
+    bridge = MediaBridge(cfg)
+    exp_dir = os.path.abspath(os.path.join(bridge.media_lab_path, "exports"))
+    cand = os.path.abspath(os.path.join(exp_dir, filename))
+    if not cand.startswith(exp_dir + os.sep) or not os.path.isfile(cand):
+        return None
+    return cand
+
+
 def guess_mime(ext: str) -> str:
     ext = ext.lower()
     return {
@@ -229,6 +241,41 @@ class SuiteHandler(SimpleHTTPRequestHandler):
             cfg = load_config()
             bridge = MediaBridge(cfg)
             self.send_json(bridge.list_media_lab_resources())
+        elif path == "/api/medialab/script":
+            fname = query.get("file", [None])[0]
+            fpath = resolve_medialab_export(fname)
+            if not fpath or os.path.splitext(fpath)[1].lower() not in (".srt", ".ass", ".txt"):
+                self.send_json({"success": False, "error": "Legenda/transcrição não encontrada"}, status=404)
+                return
+            try:
+                raw_txt = open(fpath, "r", encoding="utf-8", errors="replace").read()
+                ext = os.path.splitext(fpath)[1].lower()
+                lines = []
+                for ln in raw_txt.splitlines():
+                    s = ln.strip()
+                    if not s or s.isdigit() or "-->" in s:
+                        continue
+                    if ext == ".ass":
+                        if s.startswith("Dialogue:"):
+                            parts = s.split(",", 9)
+                            if len(parts) == 10:
+                                clean = re.sub(r"\{[^}]*\}", "", parts[9]).replace("\\N", " ").strip()
+                                if clean:
+                                    lines.append(clean)
+                    else:
+                        lines.append(s)
+                self.send_json({"success": True, "file": os.path.basename(fpath), "text": " ".join(lines)})
+            except Exception as e:
+                self.send_json({"success": False, "error": str(e)}, status=500)
+        elif path == "/api/medialab/media":
+            fname = query.get("file", [None])[0]
+            dl_flag = query.get("dl", ["0"])[0] == "1"
+            fpath = resolve_medialab_export(fname)
+            if not fpath:
+                self.send_error(404, "Arquivo do Media Lab não encontrado")
+                return
+            disp = f'{"attachment" if dl_flag else "inline"}; filename="{os.path.basename(fpath)}"'
+            self.stream_file(fpath, disposition=disp)
         elif path == "/api/ai/job":
             job_id = query.get("id", [""])[0]
             self.send_json(IMAGES.get(job_id))
@@ -340,6 +387,23 @@ class SuiteHandler(SimpleHTTPRequestHandler):
                 "broll_id": broll_id,
                 "name": orig_name,
                 "is_video": is_video,
+                "url": f"/api/broll/file?id={broll_id}",
+            })
+
+        elif path == "/api/broll/use-medialab":
+            fname = os.path.basename((body.get("file") or "").strip())
+            fpath = resolve_medialab_export(fname)
+            ext = os.path.splitext(fname)[1].lower()
+            if not fpath or ext not in ALLOWED_BROLL_EXTS:
+                self.send_json({"success": False, "error": "Mídia do Media Lab inválida ou não encontrada"}, status=404)
+                return
+            broll_id = f"broll_{uuid.uuid4().hex[:16]}{ext}"
+            shutil.copy2(fpath, os.path.join(BROLL_DIR, broll_id))
+            self.send_json({
+                "success": True,
+                "broll_id": broll_id,
+                "name": f"Media Lab: {fname}",
+                "is_video": ext in (".mp4", ".mov", ".webm"),
                 "url": f"/api/broll/file?id={broll_id}",
             })
 

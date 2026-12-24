@@ -714,7 +714,102 @@ async function loadMediaLibrary() {
       }
     }
   } catch (_) {}
+
+  await loadMediaLabBridge();
 }
+
+async function loadMediaLabBridge() {
+  const mlGrid = document.getElementById("medialab-resources-grid");
+  const badge = document.getElementById("medialab-bridge-badge");
+  if (!mlGrid) return;
+  try {
+    const res = await fetch("/api/medialab/resources");
+    const json = await res.json();
+    if (!json.success) {
+      if (badge) badge.textContent = "Pasta Media Lab não localizada";
+      mlGrid.innerHTML = "";
+      return;
+    }
+    const videos = json.data?.videos || [];
+    const transcripts = json.data?.transcripts || [];
+    if (badge) badge.textContent = `${videos.length} vídeo(s) • ${transcripts.length} legenda(s)`;
+
+    if (!videos.length && !transcripts.length) {
+      mlGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-secondary);font-size:12px;padding:16px;background:var(--bg-card);border-radius:10px;border:1px solid var(--border-subtle);">Nenhum vídeo ou legenda em <code>Montanha Media Lab/exports</code> ainda.</div>`;
+      return;
+    }
+
+    const vidCards = videos.map((v) => `
+      <div class="media-card">
+        <div class="media-thumb" style="background:#0b0d14;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;">
+          <video src="/api/medialab/media?file=${encodeURIComponent(v.file)}" muted preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>
+          <span class="m-play">MEDIA LAB</span>
+        </div>
+        <div class="media-meta">
+          <strong style="word-break:break-all;">${v.file}</strong>
+          <span>Exportado pelo Montanha Media</span>
+          <div class="m-links">
+            <a href="#" class="link-download" onclick="useMediaLabVideoAsBroll('${v.file}'); return false;">Usar como B-Roll</a>
+            <a href="/api/medialab/media?file=${encodeURIComponent(v.file)}&dl=1" download="${v.file}" class="link-open">Baixar</a>
+          </div>
+        </div>
+      </div>
+    `);
+
+    const txtCards = transcripts.map((t) => `
+      <div class="media-card">
+        <div class="media-thumb" style="background:linear-gradient(135deg,#171a26 0%,#0b0d14 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;">
+          <span style="font-size:14px;font-weight:800;color:#fbbf24;">${t.ext.toUpperCase().replace(".", "")}</span>
+          <span style="font-size:11px;color:var(--text-secondary);">Legenda / Roteiro</span>
+        </div>
+        <div class="media-meta">
+          <strong style="word-break:break-all;">${t.file}</strong>
+          <span>Transcrição Montanha Media</span>
+          <div class="m-links">
+            <a href="#" class="link-download" onclick="useMediaLabTranscriptAsScript('${t.file}'); return false;">Usar no Roteiro</a>
+            <a href="/api/medialab/media?file=${encodeURIComponent(t.file)}&dl=1" download="${t.file}" class="link-open">Baixar</a>
+          </div>
+        </div>
+      </div>
+    `);
+
+    mlGrid.innerHTML = [...vidCards, ...txtCards].join("");
+  } catch (_) {}
+}
+
+window.useMediaLabVideoAsBroll = async function (filename) {
+  try {
+    showHudToast(`Importando "${filename}" do Media Lab...`);
+    const res = await postJson("/api/broll/use-medialab", { file: filename });
+    applyActiveBroll({
+      id: res.broll_id,
+      name: res.name,
+      url: res.url,
+      isVideo: res.is_video,
+    });
+    switchTab("video");
+    showHudToast(`"${filename}" aplicado como B-Roll no Vídeo Studio!`);
+  } catch (err) {
+    showHudToast(err.message);
+  }
+};
+
+window.useMediaLabTranscriptAsScript = async function (filename) {
+  try {
+    const res = await fetch(`/api/medialab/script?file=${encodeURIComponent(filename)}`);
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || "Erro ao ler legenda");
+    const box = document.getElementById("video-script-input");
+    if (box) {
+      box.value = data.text;
+      updateLiveSubtitlePreview();
+    }
+    switchTab("video");
+    showHudToast(`Texto de "${filename}" carregado no Roteiro!`);
+  } catch (err) {
+    showHudToast(err.message);
+  }
+};
 
 document.getElementById("btn-refresh-media")?.addEventListener("click", () => {
   loadMediaLibrary();
