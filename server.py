@@ -37,6 +37,11 @@ ALLOWED_CONFIG_KEYS = {
     "output_dir", "temp_dir", "gdrive_scripts_dir", "gdrive_videos_dir",
     "default_voice", "default_format", "soundcraft_enabled"
 }
+MAX_POST_BYTES = 25 * 1024 * 1024
+PUBLIC_STATIC_EXTS = {
+    ".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".svg", ".woff", ".woff2", ".ttf"
+}
+BLOCKED_DIR_PREFIXES = ("/Data/", "/engine/", "/tools/", "/temp/", "/output/", "/graphify-out/")
 
 def load_config():
     if os.path.exists(CONFIG_PATH):
@@ -112,12 +117,17 @@ class SuiteHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path
+        path = urllib.parse.unquote(parsed.path)
         query = urllib.parse.parse_qs(parsed.query)
 
         if path in ("", "/"):
             self.path = "/index.html"
             return super().do_GET()
+
+        if path.startswith("/api/"):
+            if not self.origin_ok():
+                self.send_error(403, "Origem não permitida")
+                return
 
         if path == "/api/ping":
             self.send_json({"status": "ok", "app": "Montanha Creative Pro", "port": self.server.server_address[1]})
@@ -132,6 +142,10 @@ class SuiteHandler(SimpleHTTPRequestHandler):
             bridge = MediaBridge(cfg)
             folder = query.get("folder", [None])[0]
             self.send_json(bridge.list_gdrive_scripts(folder=folder))
+        elif path == "/api/medialab/resources":
+            cfg = load_config()
+            bridge = MediaBridge(cfg)
+            self.send_json(bridge.list_media_lab_resources())
         elif path == "/api/ai/job":
             job_id = query.get("id", [""])[0]
             self.send_json(IMAGES.get(job_id))
@@ -188,6 +202,17 @@ class SuiteHandler(SimpleHTTPRequestHandler):
             else:
                 self.send_error(404, "File not found")
         else:
+            # Blindagem /a-seguranca: bloqueia /.git, /.env, diretórios internos, código-fonte e logs
+            norm = path.replace("\\", "/")
+            parts = [seg for seg in norm.split("/") if seg]
+            if (
+                not parts
+                or any(seg.startswith(".") or seg == ".." for seg in parts)
+                or any((norm + "/").startswith(pref) for pref in BLOCKED_DIR_PREFIXES)
+                or os.path.splitext(parts[-1])[1].lower() not in PUBLIC_STATIC_EXTS
+            ):
+                self.send_error(404, "Not Found")
+                return
             return super().do_GET()
 
     def do_POST(self):
@@ -199,6 +224,9 @@ class SuiteHandler(SimpleHTTPRequestHandler):
             return
 
         content_length = int(self.headers.get("Content-Length", 0))
+        if content_length > MAX_POST_BYTES:
+            self.send_error(413, "Payload excede limite permitido (25MB)")
+            return
         post_data = self.rfile.read(content_length) if content_length > 0 else b"{}"
 
         try:

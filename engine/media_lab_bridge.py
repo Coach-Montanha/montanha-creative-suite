@@ -2,15 +2,39 @@ import os
 import json
 import glob
 
+from pathlib import Path
+
 class MediaBridge:
     def __init__(self, config):
         self.config = config
+        self.base_dir = Path(__file__).resolve().parent.parent
         self.gdrive_path = config.get("gdrive_path", "H:\\Meu Drive")
         self.custom_scripts_path = config.get("custom_scripts_path", self.gdrive_path)
-        self.media_lab_path = config.get("media_lab_path", r"C:\Users\Administrator\Documents\Projetos\montanha-media-lab")
+        sibling_media_lab = self.base_dir.parent / "Montanha Media Lab"
+        configured_ml = config.get("media_lab_path", "")
+        if configured_ml and os.path.exists(configured_ml):
+            self.media_lab_path = configured_ml
+        else:
+            self.media_lab_path = str(sibling_media_lab)
+
+    def _is_allowed_folder(self, candidate: str) -> bool:
+        try:
+            cand = Path(candidate).resolve()
+        except Exception:
+            return False
+        roots = []
+        for raw in (self.gdrive_path, self.custom_scripts_path, str(self.base_dir)):
+            if raw:
+                try:
+                    roots.append(Path(raw).resolve())
+                except Exception:
+                    pass
+        return any(cand == r or cand.is_relative_to(r) for r in roots)
 
     def list_gdrive_scripts(self, folder=None, limit=50):
         target_dir = folder or self.custom_scripts_path
+        if folder and not self._is_allowed_folder(folder):
+            return {"success": False, "error": "Acesso negado fora dos diretórios de roteiros permitidos", "files": []}
         if not os.path.exists(target_dir):
             return {"success": False, "error": f"Diretório não encontrado: {target_dir}", "files": []}
 
